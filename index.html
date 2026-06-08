@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Your Meal Plan</title>
+<style>
+  :root{--green:#4a6c48;--green-dark:#3a5639;--green-tint:#eef3ea;--cream:#faf8f3;--cream-mid:#f1ede4;--ink:#2c302b;--muted:#6f756c;--border:#e2e0d6;--p:#4a6c48;--c:#4a7080;--f:#d65782;--fib:#a9c8d6;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 64px;}
+  .topbar{background:var(--green);color:#fff;}
+  .topbar-inner{max-width:760px;margin:0 auto;padding:18px 16px;}
+  .topbar h1{margin:0;font-size:20px;font-weight:800;}
+  .topbar .sub{margin-top:3px;font-size:13px;opacity:.9;}
+  .badge-row{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;}
+  .savept{font-size:12px;color:#fff;opacity:0;transition:opacity .2s;}
+  .savept.show{opacity:.95;}
+  .insights{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:18px;}
+  .insights h2{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--green-dark);text-transform:uppercase;letter-spacing:.04em;}
+  .insights .note{font-size:12.5px;color:var(--muted);margin:0 0 12px;}
+  .stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .stat{background:var(--green-tint);border-radius:10px;padding:10px 6px;text-align:center;}
+  .stat .v{font-size:17px;font-weight:800;color:var(--green-dark);}
+  .stat .l{font-size:10.5px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.03em;}
+  .daycard{background:#fff;border:1px solid var(--border);border-radius:14px;margin-top:18px;overflow:hidden;}
+  .dayhead{display:flex;align-items:baseline;justify-content:space-between;padding:12px 16px;background:var(--cream-mid);border-bottom:1px solid var(--border);}
+  .dayhead .name{font-size:15px;font-weight:800;color:var(--green-dark);}
+  .dayhead .tot{font-size:12px;color:var(--muted);}
+  .dayhead .tot strong{color:var(--ink);}
+  .slot{padding:12px 16px;border-top:1px solid var(--border);}
+  .slot:first-child{border-top:none;}
+  .slot-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px;}
+  .item{display:flex;gap:12px;align-items:flex-start;padding:8px 0;}
+  .item+.item{border-top:1px dashed var(--border);}
+  .item-img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--cream-mid);flex-shrink:0;}
+  .item-letter{width:56px;height:56px;border-radius:10px;background:var(--cream-mid);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--green);flex-shrink:0;}
+  .item-body{flex:1;min-width:0;}
+  .item-title{font-size:14px;font-weight:700;line-height:1.25;}
+  .item-qty{font-size:12px;color:var(--muted);margin-top:1px;}
+  .item-macros{font-size:12px;margin-top:5px;color:var(--ink);}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px 0 8px;vertical-align:middle;}
+  .dot:first-child{margin-left:0;}
+  .dot-p{background:var(--p);}.dot-c{background:var(--c);}.dot-f{background:var(--f);}.dot-fib{background:var(--fib);}
+  .item-controls{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap;}
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .stepper button{border:none;background:#fff;width:28px;height:28px;font-size:16px;cursor:pointer;color:var(--green-dark);}
+  .stepper button:hover{background:var(--green-tint);}
+  .stepper .q{min-width:42px;text-align:center;font-size:12.5px;font-weight:700;}
+  .swapbtn{border:1px solid var(--green);background:#fff;color:var(--green-dark);font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;cursor:pointer;}
+  .swapbtn:hover{background:var(--green-tint);}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  .toolbar button{border:1px solid var(--border);background:#fff;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);}
+  .toolbar button[disabled]{opacity:.5;cursor:default;}
+  .toolbar .soon{font-size:10px;color:var(--muted);font-weight:600;margin-left:6px;}
+  .reset{color:#b3261e;border-color:#e7c9c5;}
+  .foot{margin-top:26px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5;}
+  .ov{position:fixed;inset:0;z-index:50;background:rgba(20,24,20,.5);display:flex;align-items:flex-end;justify-content:center;}
+  .ov[hidden]{display:none;}
+  .ov-card{background:var(--cream);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px;}
+  @media(min-width:600px){.ov{align-items:center;}.ov-card{border-radius:16px;}}
+  .ov-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+  .ov-head h3{margin:0;font-size:16px;font-weight:800;color:var(--green-dark);}
+  .ov-x{border:none;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);}
+  .ov-help{font-size:12.5px;color:var(--muted);margin:0 0 12px;}
+  .ov-current{background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted);margin-bottom:12px;}
+  .ov-current b{color:var(--ink);}
+  .cand{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px;}
+  .cand .ci-letter{width:46px;height:46px;border-radius:9px;background:var(--cream-mid);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--green);flex-shrink:0;}
+  .cand-body{flex:1;min-width:0;}
+  .cand-title{font-size:13.5px;font-weight:700;line-height:1.2;}
+  .cand-macros{font-size:11.5px;color:var(--muted);margin-top:3px;}
+  .cand-use{border:none;background:var(--green);color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;}
+  .cand-use:hover{background:var(--green-dark);}
+  .ov-actions{display:flex;gap:10px;margin-top:6px;}
+  .ov-more{flex:1;border:1px solid var(--green);background:#fff;color:var(--green-dark);font-size:13px;font-weight:700;padding:11px;border-radius:10px;cursor:pointer;}
+  .ov-keep{flex:1;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:13px;font-weight:700;padding:11px;border-radius:10px;cursor:pointer;}
+  .center-msg{max-width:460px;margin:80px auto;text-align:center;padding:0 20px;}
+  .center-msg h1{color:var(--green-dark);font-size:20px;}
+  .center-msg p{color:var(--muted);font-size:14px;}
+  #app[hidden]{display:none;}
+  .tappable{cursor:pointer;}
+  .item-title.tappable:hover{text-decoration:underline;}
+  .rc-photo{width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-bottom:12px;background:var(--cream-mid);}
+  .rc-meta{font-size:12.5px;color:var(--muted);margin-bottom:10px;}
+  .rc-macros{font-size:12.5px;background:var(--green-tint);border-radius:8px;padding:8px 10px;margin-bottom:12px;}
+  .rc-macros .rc-per{color:var(--muted);}
+  .rc-desc{font-size:13px;color:var(--ink);margin:0 0 12px;line-height:1.5;}
+  .rc-h{font-size:12px;font-weight:800;color:var(--green-dark);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px;}
+  .rc-ing{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;}
+  .rc-ing li{margin-bottom:3px;}
+  .rc-steps{margin:0;padding-left:20px;font-size:13.5px;line-height:1.6;}
+  .rc-steps li{margin-bottom:9px;}
+  .rc-src{margin-top:16px;font-size:12px;}
+  .rc-src a{color:var(--green-dark);}
+</style>
+</head>
+<body>
+  <div id="loading" class="center-msg"><p>Loading your meal plan…</p></div>
+  <div id="unavailable" class="center-msg" hidden>
+    <h1>This meal plan link isn’t available</h1>
+    <p>The link may be incorrect or no longer active. Please check with your dietitian for an updated link.</p>
+  </div>
+  <div id="app" hidden>
+    <div class="topbar"><div class="topbar-inner">
+      <h1 id="t-name"></h1>
+      <div class="sub" id="t-sub"></div>
+      <div class="badge-row"><span class="chip" id="t-chip"></span><span class="savept" id="savept">Saved ✓</span></div>
+    </div></div>
+    <div class="wrap">
+      <div id="insights-mount"></div>
+      <div id="week-mount"></div>
+      <div class="toolbar">
+        <button id="grocery-btn" disabled>🛒 Grocery list <span class="soon">coming soon</span></button>
+        <button id="reset-btn" class="reset" hidden>↺ Reset to original</button>
+      </div>
+      <div class="foot">
+        This plan was shared with you by your dietitian. Swaps and portion changes you make here are saved to your copy of the plan.<br/>
+        Nutrition information is for education and is not a substitute for medical advice.
+      </div>
+    </div>
+    <div class="ov" id="swap-ov" hidden><div class="ov-card">
+      <div class="ov-head"><h3>Find a swap</h3><button class="ov-x" id="swap-x" aria-label="Close">×</button></div>
+      <p class="ov-help">Here are 3 options. Your current meal stays until you choose one — keep shuffling for more.</p>
+      <div class="ov-current" id="swap-current"></div>
+      <div id="swap-cands"></div>
+      <div class="ov-actions"><button class="ov-more" id="swap-more">Show 3 more</button><button class="ov-keep" id="swap-keep">Keep original</button></div>
+    </div></div>
+    <div class="ov" id="recipe-ov" hidden><div class="ov-card">
+      <div class="ov-head"><h3 id="rc-title">Recipe</h3><button class="ov-x" id="rc-x" aria-label="Close">×</button></div>
+      <div id="rc-body"></div>
+    </div></div>
+  </div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// Public config — safe to ship to the browser. Reads/writes go through
+// SECURITY DEFINER RPCs that only ever touch the one row for a given token.
+const SUPABASE_URL = 'https://tlzooyxqlupulctmikdo.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRsem9veXhxbHVwdWxjdG1pa2RvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTEwNTgsImV4cCI6MjA5NjQyNzA1OH0.DZh-XSy-T2aIdyrcYCg1YF1vZJ0BY2mp5wMJ0n93UW0';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function getToken(){
+  const q = new URLSearchParams(location.search).get('t');
+  if (q) return q;
+  const m = location.pathname.match(/\/s\/([^/]+)/);
+  return m ? m[1] : '';
+}
+
+const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
+const DAY_LABELS = {mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Friday',sat:'Saturday',sun:'Sunday'};
+const SLOTS = ['breakfast','snack1','lunch','snack2','dinner'];
+const SLOT_LABELS = {breakfast:'Breakfast',snack1:'Snack',lunch:'Lunch',snack2:'Snack',dinner:'Dinner'};
+const SLOT_CAT = {breakfast:'breakfast',snack1:'snack',lunch:'lunch',snack2:'snack',dinner:'dinner'};
+
+let TOKEN='', DATA=null, SET=null, CELLS={}, RINFO={}, PHOTOS={}, FOODS={}, BRANDS={}, personalized=false;
+
+const isRecipe = it => it && 'slug' in it;
+const isFood = it => it && 'foodId' in it;
+const isBrand = it => it && 'brandId' in it;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r0 = n => Math.round(n);
+const trimNum = n => String(Math.round((+n)*100)/100);
+
+function itemNut(it){
+  const o={kcal:0,p:0,c:0,f:0,fib:0};
+  if(isRecipe(it)){const r=RINFO[it.slug];if(!r)return o;const s=it.servings||1,m=r.macros||{};
+    o.kcal=(m.calories||0)*s;o.p=(m.protein||0)*s;o.c=(m.carbs||0)*s;o.f=(m.fat||0)*s;o.fib=(m.fiber||0)*s;}
+  else if(isFood(it)||isBrand(it)){const fd=isFood(it)?FOODS[it.foodId]:BRANDS[it.brandId];if(!fd)return o;
+    const sc=((it.portionGrams||0)*(it.multiplier||1))/100,n=fd.nutritionPer100g||{};
+    o.kcal=(n.kcal||0)*sc;o.p=(n.protein||0)*sc;o.c=(n.carbs||0)*sc;o.f=(n.fat||0)*sc;o.fib=(n.fiber||0)*sc;}
+  return o;
+}
+const addNut=(t,o)=>{for(const k in t)t[k]+=o[k]||0;};
+function dayNut(day){const t={kcal:0,p:0,c:0,f:0,fib:0};SLOTS.forEach(s=>{(CELLS[day+'-'+s]||[]).forEach(it=>addNut(t,itemNut(it)));});return t;}
+
+function itemMeta(it){
+  if(isRecipe(it)){const r=RINFO[it.slug]||{};return{title:r.title||'(recipe)',img:PHOTOS[it.slug]||'',qty:'× '+trimNum(it.servings||1)+' serving'+((it.servings||1)==1?'':'s')};}
+  if(isFood(it)){const f=FOODS[it.foodId]||{};return{title:f.displayName||'(food)',img:'',qty:it.portionLabel||('× '+trimNum(it.multiplier||1))};}
+  if(isBrand(it)){const b=BRANDS[it.brandId]||{};return{title:b.displayName||'(brand)',img:'',qty:it.portionLabel||('× '+trimNum(it.multiplier||1))};}
+  return{title:'(item)',img:'',qty:''};
+}
+function macroLine(n){return '<span class="dot dot-p"></span><strong>'+r0(n.p)+'</strong>g P<span class="dot dot-c"></span><strong>'+r0(n.c)+'</strong>g C<span class="dot dot-f"></span><strong>'+r0(n.f)+'</strong>g F<span class="dot dot-fib"></span><strong>'+r0(n.fib)+'</strong>g Fib';}
+
+function renderHeader(){
+  document.getElementById('t-name').textContent = DATA.planName;
+  document.getElementById('t-sub').textContent = DATA.clientName ? ('Prepared for '+DATA.clientName) : 'Shared by your dietitian';
+  document.getElementById('t-chip').textContent = SET.allowEdits ? 'You can swap meals & adjust portions' : 'View only';
+}
+function renderInsights(){
+  const mount=document.getElementById('insights-mount');
+  if(!SET.healthInsights){mount.innerHTML='';return;}
+  let nDays=0;const sum={kcal:0,p:0,c:0,f:0,fib:0};
+  for(const d of DAYS){const has=SLOTS.some(s=>(CELLS[d+'-'+s]||[]).length);if(!has)continue;nDays++;addNut(sum,dayNut(d));}
+  if(!nDays){mount.innerHTML='';return;}
+  const avg=k=>r0(sum[k]/nDays);
+  mount.innerHTML='<div class="insights"><h2>Your week at a glance</h2><p class="note">Daily averages across the '+nDays+' day'+(nDays==1?'':'s')+' in this plan.</p><div class="stat-grid">'+
+    '<div class="stat"><div class="v">'+avg('kcal')+'</div><div class="l">Calories</div></div>'+
+    '<div class="stat"><div class="v">'+avg('p')+'g</div><div class="l">Protein</div></div>'+
+    '<div class="stat"><div class="v">'+avg('c')+'g</div><div class="l">Carbs</div></div>'+
+    '<div class="stat"><div class="v">'+avg('f')+'g</div><div class="l">Fat</div></div>'+
+    '<div class="stat"><div class="v">'+avg('fib')+'g</div><div class="l">Fiber</div></div></div></div>';
+}
+function stepLabel(it){return trimNum(isRecipe(it)?(it.servings||1):(it.multiplier||1))+'×';}
+
+const clamp=v=>Math.max(0.25,Math.round(v*4)/4);
+
+// Inner markup of a single item (image/letter + body + controls).
+function itemInnerHtml(it,key,idx){
+  const meta=itemMeta(it),rc=isRecipe(it);
+  const tap=rc?(' data-act="recipe" data-key="'+key+'" data-idx="'+idx+'"'):'';
+  const img=meta.img?'<img class="item-img'+(rc?' tappable':'')+'" src="'+meta.img+'" alt=""'+tap+' />':'<div class="item-letter'+(rc?' tappable':'')+'"'+tap+'>'+esc((meta.title||'?').charAt(0))+'</div>';
+  let h=img+'<div class="item-body"><div class="item-title'+(rc?' tappable':'')+'"'+tap+'>'+esc(meta.title)+'</div><div class="item-qty">'+esc(meta.qty)+'</div>';
+  if(SET.nutritionFacts)h+='<div class="item-macros">'+macroLine(itemNut(it))+'</div>';
+  if(SET.allowEdits){
+    h+='<div class="item-controls"><span class="stepper"><button data-act="dec" data-key="'+key+'" data-idx="'+idx+'">−</button><span class="q">'+esc(stepLabel(it))+'</span><button data-act="inc" data-key="'+key+'" data-idx="'+idx+'">+</button></span>';
+    if(isRecipe(it))h+='<button class="swapbtn" data-act="swap" data-key="'+key+'" data-idx="'+idx+'">⇄ Swap</button>';
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
+function dayTotalHtml(day){const dn=dayNut(day);return '<strong>'+r0(dn.kcal)+'</strong> cal · '+r0(dn.p)+'P '+r0(dn.c)+'C '+r0(dn.f)+'F '+r0(dn.fib)+'Fib';}
+
+// Full build — only on first load and on Reset (not on every tap).
+function renderWeek(){
+  const mount=document.getElementById('week-mount');let html='';
+  for(const day of DAYS){
+    if(!SLOTS.some(s=>(CELLS[day+'-'+s]||[]).length))continue;
+    html+='<div class="daycard" data-day="'+day+'"><div class="dayhead"><span class="name">'+DAY_LABELS[day]+'</span>';
+    if(SET.nutritionFacts)html+='<span class="tot">'+dayTotalHtml(day)+'</span>';
+    html+='</div>';
+    for(const slot of SLOTS){
+      const items=CELLS[day+'-'+slot]||[];if(!items.length)continue;
+      html+='<div class="slot"><div class="slot-label">'+SLOT_LABELS[slot]+'</div>';
+      items.forEach((it,idx)=>{
+        const key=day+'-'+slot;
+        html+='<div class="item" data-key="'+key+'" data-idx="'+idx+'">'+itemInnerHtml(it,key,idx)+'</div>';
+      });
+      html+='</div>';
+    }
+    html+='</div>';
+  }
+  mount.innerHTML=html||'<p style="color:var(--muted);margin-top:24px">This plan has no meals yet.</p>';
+}
+function renderAll(){renderInsights();renderWeek();updateReset();}
+
+// ── targeted updates: touch only what changed (no full rebuild, no image re-decode) ──
+function itemEl(key,idx){return document.querySelector('.item[data-key="'+key+'"][data-idx="'+idx+'"]');}
+function refreshItemValues(key,idx){            // portion change: qty + macros only, leave the <img> alone
+  const el=itemEl(key,idx);if(!el)return;const it=CELLS[key][idx],meta=itemMeta(it);
+  const q=el.querySelector('.item-qty');if(q)q.textContent=meta.qty;
+  const sq=el.querySelector('.stepper .q');if(sq)sq.textContent=stepLabel(it);
+  const mac=el.querySelector('.item-macros');if(mac)mac.innerHTML=macroLine(itemNut(it));
+}
+function refreshItem(key,idx){                  // swap: rebuild just this one card
+  const el=itemEl(key,idx);if(el)el.innerHTML=itemInnerHtml(CELLS[key][idx],key,idx);
+}
+function refreshDayTotal(day){const el=document.querySelector('.daycard[data-day="'+day+'"] .tot');if(el)el.innerHTML=dayTotalHtml(day);}
+
+// one delegated handler for the whole week — survives innerHTML changes, no per-button rebinding
+function onWeekClick(e){
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const key=btn.getAttribute('data-key'),idx=+btn.getAttribute('data-idx'),act=btn.getAttribute('data-act');
+  const it=(CELLS[key]||[])[idx];if(!it)return;
+  if(act==='recipe'){if(isRecipe(it))openRecipe(it.slug);return;}
+  if(act==='swap'){openSwap(key,idx);return;}
+  const d=act==='inc'?0.25:-0.25;
+  if(isRecipe(it))it.servings=clamp((it.servings||1)+d);else it.multiplier=clamp((it.multiplier||1)+d);
+  refreshItemValues(key,idx);refreshDayTotal(key.split('-')[0]);renderInsights();save();
+}
+
+let swapKey=null,swapIdx=null,swapPool=[],swapSeen={};
+const ov=document.getElementById('swap-ov');
+function candidatesFor(slot){
+  const cat=SLOT_CAT[slot]||'';
+  let pool=(DATA.candidatesByCat&&DATA.candidatesByCat[cat])?DATA.candidatesByCat[cat].slice():[];
+  if(pool.length<6){let all=[];for(const c in (DATA.candidatesByCat||{}))all=all.concat(DATA.candidatesByCat[c]);pool=all;}
+  return pool;
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function openSwap(key,idx){
+  swapKey=key;swapIdx=idx;swapSeen={};
+  const it=CELLS[key][idx],slot=key.split('-')[1],cur=isRecipe(it)?it.slug:'';
+  swapPool=shuffle(candidatesFor(slot).filter(s=>s!==cur));
+  document.getElementById('swap-current').innerHTML='Currently: <b>'+esc(itemMeta(it).title)+'</b> &nbsp;·&nbsp; kept until you choose a swap';
+  dealThree();ov.hidden=false;
+}
+function closeSwap(){ov.hidden=true;swapKey=swapIdx=null;}
+function dealThree(){
+  let next=swapPool.filter(s=>!swapSeen[s]);
+  if(next.length<3){swapSeen={};next=swapPool.slice();}
+  const pick=next.slice(0,3);pick.forEach(s=>swapSeen[s]=1);
+  const it=CELLS[swapKey][swapIdx],servings=isRecipe(it)?(it.servings||1):1;
+  document.getElementById('swap-cands').innerHTML=pick.map(slug=>{
+    const r=RINFO[slug]||{},m=r.macros||{};
+    return '<div class="cand"><div class="ci-letter">'+esc((r.title||'?').charAt(0))+'</div><div class="cand-body"><div class="cand-title">'+esc(r.title||slug)+'</div><div class="cand-macros">'+r0((m.calories||0)*servings)+' cal · '+r0((m.protein||0)*servings)+'P '+r0((m.carbs||0)*servings)+'C '+r0((m.fat||0)*servings)+'F</div></div><button class="cand-use" data-use="'+esc(slug)+'">Use this</button></div>';
+  }).join('')||'<p class="ov-help">No alternatives found.</p>';
+  document.querySelectorAll('#swap-cands [data-use]').forEach(b=>b.addEventListener('click',()=>commitSwap(b.getAttribute('data-use'))));
+}
+function commitSwap(slug){
+  const key=swapKey,idx=swapIdx;
+  const it=CELLS[key][idx],servings=isRecipe(it)?(it.servings||1):1,role=it.role;
+  CELLS[key][idx]=role?{slug,servings,role}:{slug,servings};
+  closeSwap();
+  refreshItem(key,idx);refreshDayTotal(key.split('-')[0]);renderInsights();updateReset();
+  save();
+}
+document.getElementById('swap-x').addEventListener('click',closeSwap);
+document.getElementById('swap-keep').addEventListener('click',closeSwap);
+document.getElementById('swap-more').addEventListener('click',dealThree);
+ov.addEventListener('click',e=>{if(e.target===ov)closeSwap();});
+
+let saveTimer=null;
+function save(){
+  if(!SET.allowEdits)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    const {error}=await sb.rpc('personalize_share',{p_token:TOKEN,p_cells:CELLS,p_reset:false});
+    if(!error){personalized=true;updateReset();flash();}
+  },500);
+}
+function flash(){const el=document.getElementById('savept');if(!el)return;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1400);}
+const resetBtn=document.getElementById('reset-btn');
+function updateReset(){if(resetBtn)resetBtn.hidden=!(SET.allowEdits&&personalized);}
+resetBtn.addEventListener('click',async()=>{
+  if(!confirm('Reset this plan back to what your dietitian sent? Your swaps and portion changes will be cleared.'))return;
+  const {error}=await sb.rpc('personalize_share',{p_token:TOKEN,p_cells:null,p_reset:true});
+  if(!error){CELLS=JSON.parse(JSON.stringify((DATA.snapshot&&DATA.snapshot.cells)||{}));personalized=false;renderAll();}
+});
+
+// ── recipe detail (tap a meal) ──
+const RECIPECACHE={};
+const RC_STORAGE=SUPABASE_URL+'/storage/v1/object/public/recipe-photos/';
+const recipeOv=document.getElementById('recipe-ov');
+async function openRecipe(slug){
+  document.getElementById('rc-title').textContent='Loading…';
+  document.getElementById('rc-body').innerHTML='<p class="ov-help">Loading recipe…</p>';
+  recipeOv.hidden=false;
+  let r=RECIPECACHE[slug];
+  if(!r){
+    const {data,error}=await sb.rpc('get_recipe',{p_slug:slug});
+    r=Array.isArray(data)?data[0]:data;
+    if(error||!r){document.getElementById('rc-title').textContent='Recipe';document.getElementById('rc-body').innerHTML='<p class="ov-help">This recipe isn’t available yet.</p>';return;}
+    RECIPECACHE[slug]=r;
+  }
+  renderRecipe(r);
+}
+function renderRecipe(r){
+  const d=r.data||{};
+  document.getElementById('rc-title').textContent=d.title||r.title||'Recipe';
+  const fname=(d.image||'').replace(/^\/recipe-photos\//,'');
+  // Supabase Storage keys must be ASCII — fold diacritics to match how photos were uploaded.
+  const key=fname.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\x00-\x7F]/g,'_');
+  const photo=fname?'<img class="rc-photo" src="'+RC_STORAGE+encodeURIComponent(key)+'" alt="" onerror="this.style.display=\'none\'" />':'';
+  const time=(d.prepTime||0)+(d.cookTime||0);
+  const metaBits=[];if(d.servings)metaBits.push('🍽 '+d.servings+' servings');if(time)metaBits.push('⏱ '+time+' min');
+  const meta=metaBits.length?'<div class="rc-meta">'+metaBits.join('   ·   ')+'</div>':'';
+  const m=d.macros||{};
+  const macro=(m.calories!=null)?'<div class="rc-macros">'+r0(m.calories||0)+' cal · '+r0(m.protein||0)+'g protein · '+r0(m.carbs||0)+'g carbs · '+r0(m.fat||0)+'g fat'+(m.fiber!=null?(' · '+r0(m.fiber)+'g fiber'):'')+' <span class="rc-per">per serving</span></div>':'';
+  const desc=d.description?'<p class="rc-desc">'+esc(d.description)+'</p>':'';
+  const ing=(d.ingredients||[]).map(it=>{const q=[it.qty,it.unit].filter(Boolean).join(' ');return '<li>'+(q?'<b>'+esc(q)+'</b> ':'')+esc(it.item||it.name||'')+'</li>';}).join('');
+  const ingBlock=ing?'<h4 class="rc-h">Ingredients</h4><ul class="rc-ing">'+ing+'</ul>':'';
+  const steps=(d.instructions||[]).map(s=>'<li>'+esc(s)+'</li>').join('');
+  const stepBlock=steps?'<h4 class="rc-h">Instructions</h4><ol class="rc-steps">'+steps+'</ol>':'';
+  const src=d.sourceUrl?'<p class="rc-src"><a href="'+esc(d.sourceUrl)+'" target="_blank" rel="noopener">View original source ↗</a></p>':'';
+  document.getElementById('rc-body').innerHTML=photo+meta+macro+desc+ingBlock+stepBlock+src;
+}
+document.getElementById('rc-x').addEventListener('click',()=>recipeOv.hidden=true);
+recipeOv.addEventListener('click',e=>{if(e.target===recipeOv)recipeOv.hidden=true;});
+
+async function boot(){
+  TOKEN=getToken();
+  const loading=document.getElementById('loading'), unavail=document.getElementById('unavailable'), app=document.getElementById('app');
+  if(!TOKEN){loading.hidden=true;unavail.hidden=false;return;}
+  const {data,error}=await sb.rpc('get_share',{p_token:TOKEN});
+  const row=Array.isArray(data)?data[0]:data;
+  if(error||!row){loading.hidden=true;unavail.hidden=false;return;}
+  const snap=row.snapshot||{};
+  SET=row.settings||snap.settings||{allowEdits:true,healthInsights:true,nutritionFacts:true};
+  DATA={
+    planName: row.plan_name||snap.planName||'Your meal plan',
+    clientName: row.client_name||snap.clientName||'',
+    settings: SET, snapshot: snap,
+    candidatesByCat: snap.candidatesByCat||{},
+  };
+  RINFO=snap.recipeInfo||{};PHOTOS=snap.photos||{};FOODS=snap.foods||{};BRANDS=snap.brands||{};
+  CELLS=JSON.parse(JSON.stringify(row.client_cells||snap.cells||{}));
+  personalized=!!row.client_cells;
+  document.title=(DATA.clientName?DATA.clientName+' — ':'')+DATA.planName;
+  loading.hidden=true;app.hidden=false;
+  renderHeader();renderAll();
+  document.getElementById('week-mount').addEventListener('click',onWeekClick);
+}
+boot();
+</script>
+</body>
+</html>
